@@ -2,3 +2,4 @@ tensorflow>=2.16
 tensorboard
 tensorboard_plugin_profile
 matplotlib
+datasets

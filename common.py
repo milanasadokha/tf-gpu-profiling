@@ -22,11 +22,25 @@ VARIANTS = {
 }
 
 
+def _load_hf(num_samples):
+    """CIFAR-10 z Hugging Face (szybki CDN); serwer toronto.edu bywa bardzo wolny."""
+    from datasets import load_dataset
+    ds = load_dataset("uoft-cs/cifar10", split=f"train[:{num_samples}]")
+    x = np.stack([np.asarray(im.convert("RGB")) for im in ds["img"]]).astype("uint8")
+    y = np.asarray(ds["label"], dtype="int32")
+    return x, y
+
+
 def load_cifar(num_samples):
     if os.environ.get("SYNTHETIC_DATA") == "1":  # tylko do testów bez internetu
         rng = np.random.default_rng(0)
         return (rng.integers(0, 256, (num_samples, 32, 32, 3), dtype=np.uint8),
                 rng.integers(0, NUM_CLASSES, num_samples).astype("int32"))
+    if os.environ.get("CIFAR_SOURCE", "hf") == "hf":
+        try:
+            return _load_hf(num_samples)
+        except Exception as e:  # brak pakietu datasets / brak sieci -> stara ścieżka
+            print(f"[common] Hugging Face niedostępny ({type(e).__name__}), używam keras.datasets")
     (x, y), _ = tf.keras.datasets.cifar10.load_data()
     return x[:num_samples], y[:num_samples].astype("int32")
 

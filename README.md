@@ -16,6 +16,7 @@ python train.py --variant baseline --profile --logdir logs/baseline
 tensorboard --logdir logs      # zakładka Profile
 ```
 > Natywny Windows nie wspiera GPU w nowych TF — użyj WSL2 lub Colaba.
+> CIFAR-10 jest pobierany z Hugging Face (`datasets`); gdy to się nie uda, `keras.datasets` (serwer toronto.edu bywa bardzo wolny). `CIFAR_SOURCE=keras` wymusza starą ścieżkę.
 > Test bez internetu: `SYNTHETIC_DATA=1` podstawia losowe dane zamiast CIFAR-10.
 
 ## Warianty (`common.py`)
